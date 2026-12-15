@@ -39,3 +39,10 @@ endpoints:
       titleConvo: true
       titleModel: 'qwen3.8-flash'
       modelDisplayLabel: 'TokenHub'
+  agents:
+    # Lets a PreToolUse hook (the gerege-work plugin under ./plugin) raise an approval card
+    # instead of having its `ask` tightened to `deny`. `bypass` keeps today's behaviour for every
+    # other call: nothing asks unless a rule or hook does. See docs/tool-approval-modes.md.
+    toolApproval:
+      enabled: true
+      mode: bypass

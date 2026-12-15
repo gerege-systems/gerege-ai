@@ -1,0 +1,17 @@
+{
+  "description": "Gerege Work pre-tool safety review and audit trail.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/ai.librechat/hooks/review.mjs\"",
+            "timeout": 10,
+            "statusMessage": "Аюулгүй байдлын шалгалт"
+          }
+        ]
+      }
+    ]
+  }
+}

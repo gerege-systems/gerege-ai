@@ -1,0 +1,8 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "gerege-work",
+  "version": "0.1.0",
+  "description": "Gerege Work: plan-first mode, the connector > browser > screen tool ladder, and a pre-tool safety review with an audit trail.",
+  "license": "MIT",
+  "keywords": ["gerege", "work", "safety", "planning"]
+}

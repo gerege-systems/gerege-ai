@@ -33,6 +33,8 @@ services:
       - MONGO_URI=mongodb://mongodb:27017/GeregeAI
       - MEILI_HOST=http://meilisearch:7700
       - LIBRECHAT_TEMP_CREDENTIALS_PATH=/app/data/.env.temp
+      # Runs the `command` hooks of plugins under ./plugin (the Gerege Work safety review).
+      - DEPLOYMENT_PLUGIN_HOOKS=true
       - RAG_PORT=${RAG_PORT:-8000}
       - RAG_API_URL=http://rag_api:${RAG_PORT:-8000}
       - NO_PROXY=localhost,127.0.0.1,::1,mongodb,meilisearch,rag_api,vectordb,host.docker.internal
@@ -44,6 +46,8 @@ services:
       - ../../uploads:/app/uploads
       - ../../logs:/app/api/logs
       - ../../skill:/app/skill
+      # Gerege Work plugin (skills + pre-tool review hook). Read-only: the image never edits it.
+      - ../../plugin:/app/plugin:ro
       - librechat-data:/app/data
 
   caddy:
