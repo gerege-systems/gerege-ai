@@ -42,6 +42,8 @@ else
   set_key RAG_POSTGRES_PASSWORD "$(hex 24)"
   set_key ADMIN_PANEL_SESSION_SECRET "$(hex 32)"
   set_key GEREGE_DOMAIN "$DOMAIN"
+  # One api replica, no Redis: lets schedules and event runs start.
+  set_key SCHEDULES_SINGLE_PROCESS true
   # Sign-in: TokenHub (sso.tokenhub.mn) only. Client ID/secret come from the TokenHub staff
   # console (Connected apps) with redirect URI https://$DOMAIN/oauth/openid/callback.
   set_key ALLOW_EMAIL_LOGIN false
