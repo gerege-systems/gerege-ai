@@ -108,6 +108,7 @@ jest.mock('~/models', () => ({
   findRolesByNames: jest.fn(),
   findBalanceByUser: jest.fn(),
   recordAuditEntry: jest.fn(),
+  updateUserKey: jest.fn(),
 }));
 jest.mock('@librechat/data-schemas', () => ({
   ...jest.requireActual('@librechat/api'),
@@ -415,6 +416,44 @@ describe('setupOpenId', () => {
       const params = getLoginStrategy().authorizationRequestParams({}, {});
 
       expect(params.has('audience')).toBe(false);
+    });
+  });
+
+  describe('OPENID_PROVIDER_KEY_ENDPOINT', () => {
+    const { updateUserKey } = require('~/models');
+
+    afterEach(() => {
+      delete process.env.OPENID_PROVIDER_KEY_ENDPOINT;
+    });
+
+    it("stores the token response's api_key as the user's key for the named endpoint", async () => {
+      process.env.OPENID_PROVIDER_KEY_ENDPOINT = 'TokenHub';
+      const { user } = await validate({ ...tokenset, api_key: 'sk-tokenhub-1' });
+
+      expect(user).toBeTruthy();
+      expect(updateUserKey).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: String(user._id),
+          name: 'TokenHub',
+          value: JSON.stringify({ apiKey: 'sk-tokenhub-1' }),
+        }),
+      );
+    });
+
+    it('stores nothing without the setting or without an api_key', async () => {
+      await validate({ ...tokenset, api_key: 'sk-tokenhub-1' });
+      process.env.OPENID_PROVIDER_KEY_ENDPOINT = 'TokenHub';
+      await validate(tokenset);
+
+      expect(updateUserKey).not.toHaveBeenCalled();
+    });
+
+    it('still signs the user in when storing the key fails', async () => {
+      process.env.OPENID_PROVIDER_KEY_ENDPOINT = 'TokenHub';
+      updateUserKey.mockRejectedValueOnce(new Error('db down'));
+      const { user } = await validate({ ...tokenset, api_key: 'sk-tokenhub-1' });
+
+      expect(user).toBeTruthy();
     });
   });
 

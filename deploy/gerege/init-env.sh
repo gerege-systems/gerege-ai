@@ -55,13 +55,17 @@ else
   set_key OPENID_CLIENT_ID ""
   set_key OPENID_CLIENT_SECRET ""
   set_key OPENID_SESSION_SECRET "$(hex 32)"
-  set_key OPENID_SCOPE "\"openid profile email\""
+  set_key OPENID_SCOPE "\"openid profile email tokenhub:key\""
   set_key OPENID_CALLBACK_URL /oauth/openid/callback
   set_key OPENID_USE_PKCE true
   set_key OPENID_BUTTON_LABEL "\"TokenHub-ээр нэвтрэх\""
   set_key OPENID_IMAGE_URL https://tokenhub.mn/favicon.svg
   set_key OPENID_AUTO_REDIRECT true
   set_key OPENID_EMAIL_FALLBACK_DOMAIN users.tokenhub.mn
+  # Store the key TokenHub creates at sign-in as the user's key for the TokenHub endpoint, and
+  # offer only that endpoint (and agents built on it).
+  set_key OPENID_PROVIDER_KEY_ENDPOINT TokenHub
+  set_key ENDPOINTS custom,agents
   rm -f .env.bak
   chmod 600 .env
   echo ".env created for https://$DOMAIN"

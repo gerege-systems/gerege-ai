@@ -74,6 +74,12 @@ Gerege AI-д зөвхөн TokenHub (`https://sso.tokenhub.mn`, OIDC) бүртг�
 2. Гарсан `client_id`, `client_secret`-ийг `.env`-ийн `OPENID_CLIENT_ID`, `OPENID_CLIENT_SECRET`-д бичнэ.
 3. `docker compose -f deploy/gerege/compose.yml up -d api`
 
+**Загвар, түлхүүр.** Нэвтрэх үед `tokenhub:key` scope-оор TokenHub хэрэглэгчид шинэ API түлхүүр
+(нэр нь "Gerege AI") үүсгэж, Gerege AI түүнийг TokenHub endpoint-ийн хэрэглэгчийн түлхүүр болгож
+хадгална (`OPENID_PROVIDER_KEY_ENDPOINT=TokenHub`). Хэрэглээ хэрэглэгчийн TokenHub түрийвчнээс
+төлөгдөнө. Дахин нэвтрэх бүрт шинэ түлхүүр үүсч, Gerege AI хамгийн сүүлийнхийг хэрэглэнэ; хуучныг
+нь TokenHub консолоос устгаж болно. Зөвхөн TokenHub endpoint болон агентууд харагдана (`ENDPOINTS=custom,agents`).
+
 Имэйлгүй (e-ID) хэрэглэгчийн имэйлийг `<username>@users.tokenhub.mn` гэж хадгална
 (`OPENID_EMAIL_FALLBACK_DOMAIN`). Нэвтрэх хуудсыг тойрох шаардлагатай бол `/login?redirect=false`.
 

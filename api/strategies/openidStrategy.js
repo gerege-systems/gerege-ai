@@ -46,6 +46,7 @@ const {
   findBalanceByUser,
   recordAuditEntry,
   createUserIfAbsent,
+  updateUserKey,
 } = require('~/models');
 const { getAppConfig } = require('~/server/services/Config');
 const getLogStores = require('~/cache/getLogStores');
@@ -865,6 +866,8 @@ async function processOpenIDAuth(tokenset, existingUsersOnly = false) {
     tenantId: user.tenantId,
   });
 
+  await saveProviderApiKey(tokenset, user, appConfig);
+
   logger.info(`[openidStrategy] login success for user: ${user._id}`);
 
   return {
@@ -877,6 +880,31 @@ async function processOpenIDAuth(tokenset, existingUsersOnly = false) {
       expires_at: tokenset.expires_at,
     },
   };
+}
+
+/**
+ * TokenHub (sso.tokenhub.mn) answers the `tokenhub:key` scope with an `api_key` in the token
+ * response: a key for its API, billed to the user's wallet. With OPENID_PROVIDER_KEY_ENDPOINT
+ * naming a custom endpoint whose `apiKey` is `user_provided`, that key is stored as the user's
+ * key for it, so the user can chat without entering one. A failure here never blocks sign-in.
+ */
+async function saveProviderApiKey(tokenset, user, appConfig) {
+  const endpoint = process.env.OPENID_PROVIDER_KEY_ENDPOINT?.trim();
+  const apiKey = tokenset?.api_key;
+  if (!endpoint || typeof apiKey !== 'string' || !apiKey) {
+    return;
+  }
+  try {
+    await updateUserKey({
+      userId: String(user._id),
+      name: endpoint,
+      value: JSON.stringify({ apiKey }),
+      writeFormat: appConfig?.credentials?.writeFormat,
+    });
+    logger.info(`[openidStrategy] stored the provider API key for ${endpoint}, user ${user._id}`);
+  } catch (error) {
+    logger.error(`[openidStrategy] could not store the provider API key for ${endpoint}`, error);
+  }
 }
 
 /**
