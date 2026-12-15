@@ -78,6 +78,7 @@ import { composerTextareaId } from '~/common';
 import AutoPlayAudio from './AutoPlayAudio';
 import Actions from './Composer/Actions';
 import Queue from './Composer/Queue';
+import PlanFirst from './PlanFirst';
 import Tray from './Composer/Tray';
 import Bar from './Composer/Bar';
 import store from '~/store';
@@ -657,6 +658,13 @@ const ChatForm = memo(function ChatForm({
             disabled={disableInputs}
           />
         </Suspense>
+        {index === 0 && (
+          <PlanFirst
+            conversationId={conversationId}
+            agentId={conversation?.agent_id}
+            disabled={disableInputs}
+          />
+        )}
         {index === 0 && conversationId != null && (
           <PendingToolApprovalButton
             conversationId={conversationId}

@@ -3201,6 +3201,8 @@
   "com_ui_pin_var": "{{0}}-г тогтоох",
   "com_ui_pinned": "Тогтоосон",
   "com_ui_pinned_reorder_hint": "Тогтоосон зүйлийг зөөхийн тулд түүн дээр Alt дээр нэмээд дээш эсвэл доош сум товчлуурыг дарна уу.",
+  "com_ui_plan_first": "Эхлээд төлөвлөх",
+  "com_ui_plan_first_on": "Эхлээд төлөвлөх: дараагийн мессежид асаалттай",
   "com_ui_plus_n_more": "+{{0}} бусад",
   "com_ui_preferences": "Тохиргоо",
   "com_ui_preferences_updated": "Тохиргоо амжилттай шинэчлэгдлээ",
