@@ -52,8 +52,8 @@ fi
 if [ -f librechat.yaml ]; then
   echo "librechat.yaml already exists, left unchanged."
 else
-  cp deploy/gerege/librechat.yaml librechat.yaml
-  echo "librechat.yaml created from deploy/gerege/librechat.yaml"
+  cp deploy/gerege/librechat.gerege.yaml librechat.yaml
+  echo "librechat.yaml created from deploy/gerege/librechat.gerege.yaml"
 fi
 
 mkdir -p images uploads logs

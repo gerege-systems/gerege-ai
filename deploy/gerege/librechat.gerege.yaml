@@ -1,0 +1,30 @@
+# Gerege AI (gerege.ai) configuration. init-env.sh copies this to ./librechat.yaml on the VPS;
+# edit that copy there. Full reference: librechat.example.yaml in the repository root.
+version: 1.3.19
+
+cache: true
+
+interface:
+  customWelcome: 'Gerege AI-д тавтай морил!'
+  # Gerege logo, once it exists: copy it into ./images (served at /images/...) and uncomment.
+  # logo:
+  #   url: /images/gerege-logo.svg
+  #   darkUrl: /images/gerege-logo-dark.svg
+  #   iconUrl: /images/gerege-icon.png
+  # Add privacyPolicy / termsOfService links here once those pages are published.
+
+registration:
+  socialLogins: []
+
+# Provider keys come from .env (OPENAI_API_KEY, ANTHROPIC_API_KEY, GOOGLE_KEY, ...).
+# Custom OpenAI-compatible endpoints (e.g. our own Mongolian model) go here:
+# endpoints:
+#   custom:
+#     - name: 'Gerege'
+#       apiKey: '${GEREGE_LLM_API_KEY}'
+#       baseURL: 'https://llm.gerege.ai/v1'
+#       models:
+#         default: ['gerege-mn']
+#         fetch: false
+#       titleConvo: true
+#       titleModel: 'current_model'
