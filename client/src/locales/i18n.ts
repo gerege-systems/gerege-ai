@@ -43,6 +43,7 @@ const localeLoaders: Record<
   ko: () => import('./ko/translation.json'),
   lt: () => import('./lt/translation.json'),
   lv: () => import('./lv/translation.json'),
+  mn: () => import('./mn/translation.json'),
   mr: () => import('./mr/translation.json'),
   nb: () => import('./nb/translation.json'),
   nl: () => import('./nl/translation.json'),
@@ -115,7 +116,8 @@ export function normalizeLocale(locale?: string | null): SupportedLocale {
 export function detectInitialLanguage() {
   const cookieLang = readCookie('lang');
   const storedLang = readStoredLanguage();
-  return normalizeLocale(cookieLang || storedLang || getNavigatorLanguage());
+  /** Gerege AI: Mongolian until the user picks a language (`auto` still follows the browser). */
+  return normalizeLocale(cookieLang || storedLang || 'mn');
 }
 
 export async function ensureLocale(locale?: string | null): Promise<SupportedLocale> {

@@ -20,12 +20,8 @@ const readStoredLang = () => {
   }
 };
 
-const defaultLang = () => {
-  const userLang =
-    (typeof navigator !== 'undefined' ? navigator.language || navigator.languages?.[0] : null) ??
-    'en';
-  return Cookies.get('lang') || readStoredLang() || userLang;
-};
+/** Gerege AI: Mongolian until the user picks a language (`auto` still follows the browser). */
+const defaultLang = () => Cookies.get('lang') || readStoredLang() || 'mn';
 
 const lang = atomWithLocalStorage('lang', defaultLang());
 const languageLoading = atom<boolean>({

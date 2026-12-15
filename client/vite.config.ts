@@ -164,8 +164,8 @@ export default defineConfig(({ command }) => ({
       },
       includeAssets: [],
       manifest: {
-        name: 'LibreChat',
-        short_name: 'LibreChat',
+        name: 'Gerege AI',
+        short_name: 'Gerege AI',
         display: 'standalone',
         background_color: '#000000',
         theme_color: '#009688',

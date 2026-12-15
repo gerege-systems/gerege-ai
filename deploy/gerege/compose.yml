@@ -1,0 +1,121 @@
+# Gerege AI production stack for gerege.ai.
+# Run from the repository root:  docker compose -f deploy/gerege/compose.yml up -d
+# The api image carries the Mongolian client, so it is ours (GHCR), not upstream's.
+name: gerege-ai
+
+services:
+  api:
+    image: ${GEREGE_IMAGE:-ghcr.io/gerege-systems/gerege-ai:latest}
+    build:
+      context: ../..
+      dockerfile: Dockerfile.multi
+      target: api-build
+      args:
+        NODE_MAX_OLD_SPACE_SIZE: ${NODE_MAX_OLD_SPACE_SIZE:-6144}
+    container_name: gerege-ai-api
+    expose:
+      - "3080"
+    depends_on:
+      - mongodb
+      - rag_api
+    restart: always
+    # Shutdown drains provider streams for up to 60 s; keep this above that budget.
+    stop_grace_period: 75s
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    env_file:
+      - ../../.env
+    environment:
+      - HOST=0.0.0.0
+      - NODE_ENV=production
+      # Caddy is the only ingress and replaces forwarded headers.
+      - TRUST_PROXY=1
+      - MONGO_URI=mongodb://mongodb:27017/GeregeAI
+      - MEILI_HOST=http://meilisearch:7700
+      - LIBRECHAT_TEMP_CREDENTIALS_PATH=/app/data/.env.temp
+      - RAG_PORT=${RAG_PORT:-8000}
+      - RAG_API_URL=http://rag_api:${RAG_PORT:-8000}
+      - NO_PROXY=localhost,127.0.0.1,::1,mongodb,meilisearch,rag_api,vectordb,host.docker.internal
+    volumes:
+      - type: bind
+        source: ../../librechat.yaml
+        target: /app/librechat.yaml
+      - ../../images:/app/client/public/images
+      - ../../uploads:/app/uploads
+      - ../../logs:/app/api/logs
+      - ../../skill:/app/skill
+      - librechat-data:/app/data
+
+  caddy:
+    image: docker.io/library/caddy:2-alpine
+    container_name: gerege-ai-caddy
+    restart: always
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      - GEREGE_DOMAIN=${GEREGE_DOMAIN:-gerege.ai}
+      - ACME_EMAIL=${ACME_EMAIL:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  mongodb:
+    image: docker.io/library/mongo:8.0.20
+    container_name: gerege-ai-mongodb
+    restart: always
+    # Not published: reachable only on the compose network.
+    command: mongod --noauth
+    volumes:
+      - mongo-data:/data/db
+
+  meilisearch:
+    image: docker.io/getmeili/meilisearch:v1.35.1
+    container_name: gerege-ai-meilisearch
+    restart: always
+    env_file:
+      - ../../.env
+    environment:
+      - MEILI_HOST=http://meilisearch:7700
+      - MEILI_NO_ANALYTICS=true
+      - MEILI_ENV=production
+    volumes:
+      - meili-data:/meili_data
+
+  vectordb:
+    image: docker.io/pgvector/pgvector:0.8.0-pg15-trixie
+    container_name: gerege-ai-vectordb
+    restart: always
+    environment:
+      POSTGRES_DB: ${RAG_POSTGRES_DB:-gerege_rag}
+      POSTGRES_USER: ${RAG_POSTGRES_USER:-gerege_rag}
+      POSTGRES_PASSWORD: ${RAG_POSTGRES_PASSWORD:?set RAG_POSTGRES_PASSWORD in .env}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+
+  rag_api:
+    image: registry.librechat.ai/librechat-ai/librechat-rag-api-dev-lite:latest
+    container_name: gerege-ai-rag
+    restart: always
+    depends_on:
+      - vectordb
+    env_file:
+      - ../../.env
+    environment:
+      - DB_HOST=vectordb
+      - RAG_PORT=${RAG_PORT:-8000}
+      - POSTGRES_DB=${RAG_POSTGRES_DB:-gerege_rag}
+      - POSTGRES_USER=${RAG_POSTGRES_USER:-gerege_rag}
+      - POSTGRES_PASSWORD=${RAG_POSTGRES_PASSWORD}
+
+volumes:
+  librechat-data:
+  mongo-data:
+  meili-data:
+  pg-data:
+  caddy-data:
+  caddy-config:

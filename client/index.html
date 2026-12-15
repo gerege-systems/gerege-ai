@@ -9,9 +9,9 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta
       name="description"
-      content="LibreChat - An open source chat application with support for multiple AI models"
+      content="Gerege AI - Монгол хэлтэй, олон AI загварыг нэг дор ашиглах платформ"
     />
-    <title>LibreChat</title>
+    <title>Gerege AI</title>
     <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon-180x180.png" />
@@ -87,7 +87,8 @@
           }
         }
         /* `auto` is the stored choice to follow the browser, as `normalizeLocale` reads it. */
-        lang = String((lang !== 'auto' && lang) || navigator.language || '').toLowerCase();
+        /* Gerege AI: no stored choice means Mongolian. */
+        lang = String((lang === 'auto' ? navigator.language : lang || 'mn') || '').toLowerCase();
         /* The loading indicator's label reads it below, before i18n loads. */
         window.__lcBootLang = lang.replace(/_/g, '-');
         if (['ar', 'he', 'fa', 'ug'].indexOf(lang.split(/[-_]/)[0]) !== -1) {

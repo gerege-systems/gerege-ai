@@ -1,0 +1,20 @@
+{
+	email {$ACME_EMAIL}
+}
+
+www.{$GEREGE_DOMAIN} {
+	redir https://{$GEREGE_DOMAIN}{uri} permanent
+}
+
+{$GEREGE_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 25MB
+	}
+	reverse_proxy api:3080 {
+		# Same as upstream nginx.conf: the app builds links from DOMAIN_CLIENT, not the request.
+		header_up -X-Forwarded-Host
+		# Streaming (SSE) responses must not be buffered.
+		flush_interval -1
+	}
+}
