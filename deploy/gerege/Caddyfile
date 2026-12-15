@@ -1,7 +1,3 @@
-{
-	email {$ACME_EMAIL}
-}
-
 www.{$GEREGE_DOMAIN} {
 	redir https://{$GEREGE_DOMAIN}{uri} permanent
 }

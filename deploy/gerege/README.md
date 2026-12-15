@@ -30,7 +30,7 @@ curl -fsSL https://get.docker.com | sh
 git clone https://github.com/gerege-systems/gerege-ai.git /opt/gerege-ai
 cd /opt/gerege-ai
 sh deploy/gerege/init-env.sh          # .env (нууц түлхүүрүүд) ба librechat.yaml үүсгэнэ
-nano .env                             # ACME_EMAIL, OPENAI_API_KEY / ANTHROPIC_API_KEY / GOOGLE_KEY ...
+nano .env                             # OPENAI_API_KEY / ANTHROPIC_API_KEY / GOOGLE_KEY ...
 docker compose -f deploy/gerege/compose.yml pull
 docker compose -f deploy/gerege/compose.yml up -d
 ```

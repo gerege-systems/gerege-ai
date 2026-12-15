@@ -58,7 +58,6 @@ services:
       - "443:443/udp"
     environment:
       - GEREGE_DOMAIN=${GEREGE_DOMAIN:-gerege.ai}
-      - ACME_EMAIL=${ACME_EMAIL:-}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data

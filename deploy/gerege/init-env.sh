@@ -42,11 +42,10 @@ else
   set_key RAG_POSTGRES_PASSWORD "$(hex 24)"
   set_key ADMIN_PANEL_SESSION_SECRET "$(hex 32)"
   set_key GEREGE_DOMAIN "$DOMAIN"
-  set_key ACME_EMAIL ""
   rm -f .env.bak
   chmod 600 .env
   echo ".env created for https://$DOMAIN"
-  echo "Next: put provider keys (OPENAI_API_KEY, ANTHROPIC_API_KEY, GOOGLE_KEY, ...) and ACME_EMAIL in .env."
+  echo "Next: put provider keys (OPENAI_API_KEY, ANTHROPIC_API_KEY, GOOGLE_KEY, ...) in .env."
 fi
 
 if [ -f librechat.yaml ]; then
