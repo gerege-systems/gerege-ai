@@ -252,11 +252,24 @@ export function getOpenIdEmail(
     }
   }
 
-  return (
+  return withEmailFallbackDomain(
     getStringClaim(claims, 'email') ??
-    getStringClaim(claims, 'preferred_username') ??
-    getStringClaim(claims, 'upn')
+      getStringClaim(claims, 'preferred_username') ??
+      getStringClaim(claims, 'upn'),
   );
+}
+
+/**
+ * Providers whose accounts may have no email (TokenHub's e-ID sign-in) hand back a bare username,
+ * which the user schema refuses as an email. With OPENID_EMAIL_FALLBACK_DOMAIN set, such an
+ * identifier becomes `<identifier>@<domain>`. It never matches the provider's verified `email`
+ * claim, so it stays unverified and is never used to look up or link an existing account.
+ */
+function withEmailFallbackDomain(identifier: string | undefined): string | undefined {
+  const domain = process.env.OPENID_EMAIL_FALLBACK_DOMAIN?.trim();
+  if (!identifier || !domain || identifier.includes('@')) return identifier;
+  const local = identifier.replace(/[^A-Za-z0-9._+-]/g, '_');
+  return `${local}@${domain}`;
 }
 
 /** The standard verification claim applies only to the email in the same response. */

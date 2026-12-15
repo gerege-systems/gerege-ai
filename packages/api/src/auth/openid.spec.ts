@@ -7,6 +7,7 @@ import type { CommandStartedEvent } from 'mongodb';
 import {
   findOpenIDUser,
   getOpenIdEmail,
+  getOpenIdEmailEvidence,
   isOpenIdEmailVerified,
   applyOpenIDProfile,
   bindOpenIdEmailAccount,
@@ -1047,6 +1048,35 @@ describe('getOpenIdEmail', () => {
 
   it('returns undefined when default claims are absent', () => {
     expect(getOpenIdEmail({})).toBeUndefined();
+  });
+
+  describe('OPENID_EMAIL_FALLBACK_DOMAIN', () => {
+    afterEach(() => {
+      delete process.env.OPENID_EMAIL_FALLBACK_DOMAIN;
+    });
+
+    it('turns a bare username into an address on the fallback domain', () => {
+      process.env.OPENID_EMAIL_FALLBACK_DOMAIN = 'users.tokenhub.mn';
+      expect(getOpenIdEmail({ preferred_username: 'bat erdene' })).toBe(
+        'bat_erdene@users.tokenhub.mn',
+      );
+    });
+
+    it('keeps a real email and does not apply without the setting', () => {
+      process.env.OPENID_EMAIL_FALLBACK_DOMAIN = 'users.tokenhub.mn';
+      expect(getOpenIdEmail({ email: 'a@b.mn', preferred_username: 'bat' })).toBe('a@b.mn');
+      delete process.env.OPENID_EMAIL_FALLBACK_DOMAIN;
+      expect(getOpenIdEmail({ preferred_username: 'bat' })).toBe('bat');
+    });
+
+    it('never counts the synthesized address as verified', () => {
+      process.env.OPENID_EMAIL_FALLBACK_DOMAIN = 'users.tokenhub.mn';
+      const claims = { preferred_username: 'bat', email_verified: true };
+      expect(getOpenIdEmailEvidence(claims, 'openidStrategy', [claims])).toEqual({
+        email: 'bat@users.tokenhub.mn',
+        emailVerified: false,
+      });
+    });
   });
 
   it('skips empty fallback claims', () => {

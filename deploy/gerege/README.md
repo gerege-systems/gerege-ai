@@ -64,6 +64,19 @@ Upstream шинэ англи мөр нэмбэл монгол орчуулга �
 python3 -c "import json;e=json.load(open('client/src/locales/en/translation.json'));m=json.load(open('client/src/locales/mn/translation.json'));print(sorted(set(e)-set(m)))"
 ```
 
+## Нэвтрэлт: TokenHub
+
+Gerege AI-д зөвхөн TokenHub (`https://sso.tokenhub.mn`, OIDC) бүртгэлээр нэвтэрнэ. Имэйл/нууц үгийн
+нэвтрэлт, бүртгэл хаалттай; нэвтрэх хуудас шууд TokenHub руу шилжинэ (`OPENID_AUTO_REDIRECT=true`).
+
+1. TokenHub ажилтны консол → Connected apps (эсвэл серверт
+   `gateway oauth-client add "Gerege AI" https://gerege.ai/oauth/openid/callback`).
+2. Гарсан `client_id`, `client_secret`-ийг `.env`-ийн `OPENID_CLIENT_ID`, `OPENID_CLIENT_SECRET`-д бичнэ.
+3. `docker compose -f deploy/gerege/compose.yml up -d api`
+
+Имэйлгүй (e-ID) хэрэглэгчийн имэйлийг `<username>@users.tokenhub.mn` гэж хадгална
+(`OPENID_EMAIL_FALLBACK_DOMAIN`). Нэвтрэх хуудсыг тойрох шаардлагатай бол `/login?redirect=false`.
+
 ## Брэнд
 
 - Нэр: `.env` дахь `APP_TITLE="Gerege AI"`, `client/index.html`, PWA manifest (`client/vite.config.ts`).

@@ -42,10 +42,28 @@ else
   set_key RAG_POSTGRES_PASSWORD "$(hex 24)"
   set_key ADMIN_PANEL_SESSION_SECRET "$(hex 32)"
   set_key GEREGE_DOMAIN "$DOMAIN"
+  # Sign-in: TokenHub (sso.tokenhub.mn) only. Client ID/secret come from the TokenHub staff
+  # console (Connected apps) with redirect URI https://$DOMAIN/oauth/openid/callback.
+  set_key ALLOW_EMAIL_LOGIN false
+  set_key ALLOW_REGISTRATION false
+  set_key ALLOW_SOCIAL_LOGIN true
+  set_key ALLOW_SOCIAL_REGISTRATION true
+  set_key ALLOW_PASSWORD_RESET false
+  set_key OPENID_ISSUER https://sso.tokenhub.mn
+  set_key OPENID_CLIENT_ID ""
+  set_key OPENID_CLIENT_SECRET ""
+  set_key OPENID_SESSION_SECRET "$(hex 32)"
+  set_key OPENID_SCOPE "\"openid profile email\""
+  set_key OPENID_CALLBACK_URL /oauth/openid/callback
+  set_key OPENID_USE_PKCE true
+  set_key OPENID_BUTTON_LABEL "\"TokenHub-ээр нэвтрэх\""
+  set_key OPENID_IMAGE_URL https://tokenhub.mn/favicon.svg
+  set_key OPENID_AUTO_REDIRECT true
+  set_key OPENID_EMAIL_FALLBACK_DOMAIN users.tokenhub.mn
   rm -f .env.bak
   chmod 600 .env
   echo ".env created for https://$DOMAIN"
-  echo "Next: put provider keys (OPENAI_API_KEY, ANTHROPIC_API_KEY, GOOGLE_KEY, ...) in .env."
+  echo "Next: set OPENID_CLIENT_ID / OPENID_CLIENT_SECRET (TokenHub) and provider keys in .env."
 fi
 
 if [ -f librechat.yaml ]; then
