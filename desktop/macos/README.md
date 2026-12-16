@@ -16,6 +16,14 @@ sh scripts/bundle.sh      # build/Gerege Work.app (гарын үсэггүй)
 
 Мэдэгдэл, эрхийн хүсэлт зөв ажиллахын тулд `.app` багцаар ажиллуулна.
 
+macOS 27-ийн SDK дээр SwiftUI-ийн `@State` macro болсон бөгөөд Command Line Tools-д түүний plugin
+байхгүй («SwiftUIMacros.StateMacro could not be found» алдаа). `bundle.sh` Xcode суусан бол түүний plugin-ийг
+автоматаар ашиглана. `swift run`-д гараар өгнө:
+
+```sh
+swift run -Xswiftc -plugin-path -Xswiftc /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins
+```
+
 ## Бүтэц
 
 | Файл | Үүрэг |
