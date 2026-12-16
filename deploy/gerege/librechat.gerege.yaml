@@ -46,3 +46,23 @@ endpoints:
     toolApproval:
       enabled: true
       mode: bypass
+      # Every action on the user's Mac (Gerege Work desktop app) waits for an approval card.
+      ask:
+        - 'mcp:gerege-computer:*'
+
+# Computer control for the Gerege Work desktop app, served by this API itself
+# (packages/api/src/gerege/computer.ts). The token is generated in-process at startup.
+mcpSettings:
+  allowedAddresses:
+    - 'localhost:3080'
+mcpServers:
+  gerege-computer:
+    title: 'Gerege Work Mac'
+    description: 'Screen, mouse and keyboard on your Mac, through the Gerege Work app.'
+    type: streamable-http
+    url: 'http://localhost:3080/api/gerege/computer/mcp'
+    startup: false
+    timeout: 130000
+    headers:
+      Authorization: 'Bearer ${GEREGE_COMPUTER_TOKEN}'
+      X-Gerege-User: '{{LIBRECHAT_USER_ID}}'

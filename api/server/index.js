@@ -98,6 +98,7 @@ const {
   reportEndpointOverrides,
   getAgentCheckpointer,
   parseTrustedProxyHops,
+  createComputerRouter,
 } = require('@librechat/api');
 const { connectDb, indexSync } = require('~/db');
 const {
@@ -618,6 +619,11 @@ const startServer = async () => {
 
   app.use('/api/tags', routes.tags);
   app.use('/api/mcp', routes.mcp);
+  // Gerege Work desktop app: computer control relay (see packages/api/src/gerege/computer.ts).
+  app.use(
+    '/api/gerege/computer',
+    createComputerRouter({ requireJwtAuth: require('~/server/middleware').requireJwtAuth }),
+  );
   app.use('/api/rum', routes.rum);
 
   app.use('/metrics', metricsRouter);

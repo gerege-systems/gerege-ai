@@ -58,6 +58,7 @@ import useKeyboardShortcuts from '~/hooks/useKeyboardShortcuts';
 import useDrawerDismiss from '~/hooks/Nav/useDrawerDismiss';
 import useSidebarToggle from '~/hooks/Nav/useSidebarToggle';
 import EditorHost from '~/components/Workspace/Editor/Host';
+import useGeregeComputer from '~/hooks/useGeregeComputer';
 import useSidebarState from '~/hooks/Nav/useSidebarState';
 import { TermsAndConditionsModal } from '~/components/ui';
 import useDrawerSwipe from '~/hooks/Nav/useDrawerSwipe';
@@ -152,6 +153,7 @@ function RootLayout() {
   });
 
   useHealthCheck(isAuthenticated);
+  useGeregeComputer(isAuthenticated);
 
   const agentsMap = useAgentsMap({ isAuthenticated });
   const fileMap = useFileMap({ isAuthenticated });

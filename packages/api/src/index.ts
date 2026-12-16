@@ -120,6 +120,7 @@ export * from './favorites';
 export * from './user';
 /* Agent Plugins */
 export * from './plugins';
+export * from './gerege/computer';
 /* Endpoints */
 export * from './endpoints';
 /* Files */

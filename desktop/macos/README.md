@@ -58,10 +58,17 @@ swift run -Xswiftc -plugin-path -Xswiftc /Applications/Xcode.app/Contents/Develo
 - Үйлдэл бүр бүртгэлд орно. Бичсэн текстийн агуулгыг бүртгэлд хадгалахгүй, зөвхөн уртыг.
 - Апп sandbox-гүй. Accessibility, дэлгэцийн бичлэгийн эрхийг macOS-ийн тохиргооноос олгоно.
 
+## Агентын компьютер удирдлага
+
+Сервер `gerege-computer` MCP server-ийг (`packages/api/src/gerege/computer.ts`) өөр дээрээ ажиллуулна:
+`screenshot`, `click`, `type`, `key`. Чатын MCP цэснээс «Gerege Work Mac»-ийг сонгоход агент ашиглана.
+Дуудлага бүр эхлээд чатын approval картаар (`ask: mcp:gerege-computer:*`), дараа нь аппын бодлогоор
+(`Тухай бүр асуух` бол NSAlert) батлагдана. Аппын доторх хуудас (`client/src/hooks/useGeregeComputer.ts`)
+`/api/gerege/computer/next`-ийг long-poll хийж, ажлыг `window.geregeNative` руу дамжуулна. Апп нээлттэй
+биш бол хэрэгсэл шууд «апп нээлттэй биш» гэж буцаана.
+
 ## Хийгээгүй зүйл
 
-- Вэб клиент `window.geregeNative`-ийг хараахан дууддаггүй. Сервер талын агентын хэрэгсэл
-  (`computer_*`) ба клиентийн дуудлага дараагийн алхам.
 - Орон нутгийн `librechat-code` worker-ийг багцлаагүй.
 - Гарын үсэг, notarization, автомат шинэчлэл байхгүй.
 - Глобал товчлол, Quick Ask, аппын агшин байхгүй.
