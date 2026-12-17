@@ -1,16 +1,39 @@
+# Since 2026-12-17 the domain serves Gerege Work (repo gerege-systems/gerege-ai-work,
+# compose project `gerege-work` in /opt/gerege-work). Its api and web containers join
+# this Caddy's network as gw-api / gw-web. LibreChat (`api:3080`) is no longer routed;
+# its containers keep running. Source of truth: gerege-ai-work deploy/Caddyfile.snippet.
+
+# Website: only the landing page and its assets. Everything else lives on the app.
+{$GEREGE_DOMAIN} {
+	encode zstd gzip
+	@site path / /_next/* /icon.svg /favicon.ico /robots.txt
+	handle @site {
+		reverse_proxy gw-web:3000
+	}
+	handle {
+		redir https://app.{$GEREGE_DOMAIN}{uri} 302
+	}
+}
+
 www.{$GEREGE_DOMAIN} {
 	redir https://{$GEREGE_DOMAIN}{uri} permanent
 }
 
-{$GEREGE_DOMAIN} {
+# App: everything needs a session (the app redirects to /login).
+app.{$GEREGE_DOMAIN} {
 	encode zstd gzip
 	request_body {
-		max_size 25MB
+		max_size 10MB
 	}
-	reverse_proxy api:3080 {
-		# Same as upstream nginx.conf: the app builds links from DOMAIN_CLIENT, not the request.
-		header_up -X-Forwarded-Host
-		# Streaming (SSE) responses must not be buffered.
-		flush_interval -1
+	redir / /chat 302
+	@api path /api/*
+	handle @api {
+		reverse_proxy gw-api:8080 {
+			# stream SSE without buffering
+			flush_interval -1
+		}
+	}
+	handle {
+		reverse_proxy gw-web:3000
 	}
 }
